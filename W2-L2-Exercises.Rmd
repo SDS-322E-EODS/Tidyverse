@@ -1,0 +1,403 @@
+---
+title: "Tidyverse"
+author: "Dr. Coleman"
+output: html_document
+---
+
+# Part 1: Lecture examples
+
+First, let us load in `tidyverse` and `datasets` (may be necessary for Part 2) and define the dummy dataset `dat` from lecture
+
+```{r}
+
+library(datasets)
+library(tidyverse) # may need to run `install.packages('tidyverse')`
+
+# Create dummy dataset
+dat <- tibble('x1' = c(20, 25, 21, 22), 
+              'x2' = c(4, 10, 12, 2), 
+              'x3' = c(T, F, F, T))
+```
+
+## Example 1: mutate()
+
+`mutate()` creates new columns that are functions of existing variables. It can also modify (if the name is the same as an existing column) and delete columns (by setting their value to `NULL`).
+
+Prompt: create a column `x4` which is the sum of columns `x1` and `x2`.
+
+```{r}
+
+## Base R
+x4 <- dat$x1 + dat$x2
+dat$x4 <- x4 # note it is possible to combine these lines (see example 2)
+
+## Tidyverse
+dat <- dat |> 
+  mutate(x4 = x1 + x2)
+```
+
+## Example 2: filter()
+
+The `filter()` function is used to subset a data frame, retaining all rows that satisfy your conditions. To be retained, the row must produce a value of `TRUE` for all conditions. Note that when a condition evaluates to `NA` the row will be dropped, unlike base subsetting with `[`.
+
+Prompt: after creating `x4`, filter the data such that only rows where `x2 < 5` are kept.
+
+```{r}
+
+## Reassign dat
+dat <- tibble('x1' = c(20, 25, 21, 22), 
+              'x2' = c(4, 10, 12, 2), 
+              'x3' = c(T, F, F, T))
+
+## Base R
+dat$x4 <- dat$x1 + dat$x2 # create x4
+dat_f <- dat[dat$x2 < 5,] # filter
+
+## Tidyverse
+dat_f <- dat |> 
+  mutate(x4 = x1 + x2) |> 
+	filter(x2 < 5)
+```
+
+## Example 3: summarize()
+
+`summarize()` creates a new data frame. It returns one row for each combination of grouping variables; if there are no grouping variables, the output will have a single row summarizing all observations in the input. It will contain one column for each grouping variable and one column for each of the summary statistics that you have specified.
+
+Prompt: after creating `x4`, and filtering rows by `x2 < 5`, summarize to obtain the mean of `x4`.
+
+```{r}
+
+## Reassign dat
+dat <- tibble('x1' = c(20, 25, 21, 22), 
+              'x2' = c(4, 10, 12, 2), 
+              'x3' = c(T, F, F, T))
+
+## Base R
+dat$x4 <- dat$x1 + dat$x2 # create x4
+dat_f <- dat[dat$x2 < 5,] # filter
+mean_x4 <- mean(dat_f$x4) # mean
+
+## Tidyverse
+dat_m <- dat |> 
+  mutate(x4 = x1 + x2) |> 
+	filter(x2 < 5) |> 
+  summarize(mean_x4 = mean(x4))
+```
+
+## Example 4: group_by()
+
+Most data operations are done on groups defined by variables. `group_by()` takes an existing tbl and converts it into a grouped tbl where operations are performed "by group". `ungroup()` removes grouping.
+
+Prompt: after creating `x4`, **without** filtering any rows, group by `x3` and summarize to obtain the mean of `x4` for each `x3` group.
+
+```{r}
+
+## Reassign dat
+dat <- tibble('x1' = c(20, 25, 21, 22), 
+              'x2' = c(4, 10, 12, 2), 
+              'x3' = c(T, F, F, T))
+
+## Base R
+dat$x4 <- dat$x1 + dat$x2 # create x4
+mean_T <- mean(dat[dat$x3 == TRUE,]$x4)
+mean_F <- mean(dat[dat$x3 == FALSE,]$x4)
+
+## Tidyverse
+dat_s <- dat |>
+	mutate(x4 = x1 + x2) |> 
+	group_by(x3) |>
+	summarize(mean_x4 = mean(x4))
+```
+
+# Part 2: Real data examples
+
+## The `airquality` dataset
+
+Print out the first few rows of the `airquality` dataset using `head()`
+
+```{r}
+
+head(airquality)
+```
+
+Get more information about the `airquality` dataset using both `?` and `glimpse()`
+
+```{r}
+
+?airquality
+glimpse(airquality)
+```
+
+Check the class of `airquality` with `class()`. If necessary, convert `airquality` to a tibble using `tibble()` (and save to a **different** object name). This new tibble will be the "starting object" you will use for all the manipulations below.
+
+```{r}
+
+airquality_tibble <- tibble(airquality)
+```
+
+## Accessing columns
+
+Print out the `Ozone` variable/column from your tibble (use the base R operator `$` to access one column)
+
+```{r}
+
+airquality_tibble$Ozone
+```
+
+Print out the `Ozone` variable/column (use the `dplyr` function `pull()` and the pipe operator `|>`)
+
+```{r}
+
+airquality_tibble |> 
+  pull(Ozone)
+```
+
+Make a summary of the `Ozone` variable using both the base R function `summary()` and the `$` operator
+
+```{r}
+
+summary(airquality_tibble$Ozone)
+```
+
+Make a summary of the `Ozone` variable by first using `pull()` from `dplyr`, and then `summary()` from base R. Your code should perform the entire operation at once, and include two instances of the pipe operator `|>` (this is called chaining)
+
+```{r}
+
+airquality_tibble |> 
+  pull(Ozone) |> 
+  summary()
+```
+
+Make a summary of the `Temp` variable, again using the base R function `summary()`
+
+```{r}
+
+airquality_tibble |> 
+  pull(Temp) |> 
+  summary()
+```
+
+## Analytic tools/statistics
+
+Compute the median of `Temp` using `median()`
+
+```{r}
+
+airquality_tibble |> 
+  pull(Temp) |> 
+  median()
+```
+
+Compute the mean of `Ozone` using `mean()`
+
+```{r}
+
+airquality_tibble |> 
+  pull(Ozone) |> 
+  mean()
+```
+
+## Troubleshooting
+
+Print out the `Ozone` variable (note `NA` values)
+
+```{r}
+
+airquality_tibble |> 
+  pull(Ozone)
+```
+
+Check help file for `mean()`
+
+```{r, eval = FALSE}
+
+?mean
+```
+
+Remove `NA` values from data when computing the mean, using the `na.rm` argument
+
+```{r}
+
+airquality_tibble |> 
+  pull(Ozone) |> 
+  mean(na.rm = TRUE)
+```
+
+## Tidyverse data wrangling
+
+Use the tidyverse pipe `|>` as well as `summarize()` to compute the mean of `Ozone`
+
+```{r}
+
+airquality_tibble |>  
+  summarize(ozone = mean(Ozone))
+```
+
+Use the `filter()` function from `dplyr` as well as `is.na()` to remove all `NA` values from `Ozone`
+
+```{r}
+
+airquality_tibble |> 
+  filter(!is.na(Ozone))
+```
+
+Expand upon your previous block of code to calculate the mean value of `Ozone` after filtering out `NA` values using `summarize()`
+
+```{r}
+
+airquality_tibble |> 
+  filter(!is.na(Ozone)) |> 
+  summarize(ozone = mean(Ozone))
+```
+
+Compute the mean value of multiple variables (`Ozone`, `Wind`, `Temp`) in the same `summarize()` call
+
+```{r}
+
+airquality_tibble |> 
+  filter(!is.na(Ozone)) |> 
+  summarize(ozone = mean(Ozone),
+            wind = mean(Wind),
+            temp = mean(Temp))
+```
+
+## Bivariate relationships
+
+Print out the variables `Temp` and `Wind` using `select()` from `dplyr` (note that while `pull()` often returns an atomic vector, `select()` maintains the tibble data structure) and look at the relationship between them
+
+```{r}
+
+airquality_tibble |> 
+  select(Temp, Wind)
+
+# optional: individual summaries
+summary(airquality_tibble$Temp)
+summary(airquality_tibble$Wind)
+
+# optional: base R plotting
+airquality_tibble |> 
+  select(Temp, Wind) |> 
+  plot()
+
+# optional: correlation using cor()
+cor(airquality_tibble$Temp, airquality_tibble$Wind)
+```
+
+Divide the range of `Temp` into two categories and create a new variable, `temp_cat`, using `cut_number()` (remember that `?cut_number` may be helpful as another function from `dplyr` that is used to create new variables)
+
+```{r}
+
+airquality_tibble |> 
+  select(Temp, Wind) |> 
+  mutate(temp_cat = cut_number(Temp, 2))
+```
+
+Compute the mean of `Wind` within each of the two `temp_cat` groups (hint: `group_by()` may be helpful)
+
+```{r}
+
+airquality_tibble |> 
+  select(Temp, Wind) |> 
+  mutate(temp_cat = cut_number(Temp, 2)) |> 
+  group_by(temp_cat) |> 
+  summarize(wind = mean(Wind))
+```
+
+Now, use five categories of `Temp` instead of two to compute the mean of `Wind`
+
+```{r}
+
+airquality_tibble |> 
+  select(Temp, Wind) |> 
+  mutate(temp_cat = cut_number(Temp, 5)) |> 
+  group_by(temp_cat) |> 
+  summarize(wind = mean(Wind))
+```
+
+Compute the mean of `Temp` within each of the five categories of `Wind`
+
+```{r}
+
+airquality_tibble |> 
+  select(Temp, Wind) |> 
+  mutate(wind_cat = cut_number(Wind, 5)) |> 
+  group_by(wind_cat) |> 
+  summarize(temp = mean(Temp))
+```
+
+Look at `Solar.R` and `Ozone`
+
+```{r}
+
+airquality_tibble |> 
+  select(Solar.R, Ozone)
+
+summary(airquality_tibble$Solar.R)
+summary(airquality_tibble$Ozone)
+
+# optional: base R plotting
+airquality_tibble |> 
+  select(Solar.R, Ozone) |> 
+  plot()
+
+# optional: correlation using cor()
+cor(airquality_tibble$Solar.R, airquality_tibble$Ozone, use = 'complete.obs')
+```
+
+Rename `Solar.R` to `solar_rad`, using `rename()`. Be sure to update your tibble with `<-` and use this updated tibble for the rest of the worksheet.
+
+```{r}
+
+airquality_tibble <- airquality_tibble |> 
+  rename(solar_rad = Solar.R)
+```
+
+Filter out `NA` values from both variables (how many rows are in the new tibble?)
+
+```{r}
+
+airquality_tibble |> 
+  select(solar_rad, Ozone) |> 
+  filter(!is.na(solar_rad) & !is.na(Ozone))
+```
+
+Create two categories of `solar_rad` using `cut_number()` and save in new variable called `solar_cat`
+
+```{r}
+
+airquality_tibble |> 
+  select(solar_rad, Ozone) |> 
+  filter(!is.na(solar_rad) & !is.na(Ozone)) |> 
+  mutate(solar_cat = cut_number(solar_rad, 2))
+```
+
+Compute the mean of `Ozone` within each of two categories of `solar_rad`
+
+```{r}
+
+airquality_tibble |> 
+  select(solar_rad, Ozone) |> 
+  filter(!is.na(solar_rad), !is.na(Ozone)) |> 
+  mutate(solar_cat = cut_number(solar_rad, 2)) |> 
+  group_by(solar_cat) |> 
+  summarize(ozone = mean(Ozone))
+```
+
+Compute the mean of `Ozone` within each of three or five categories of `solar_rad`
+
+```{r}
+
+airquality_tibble |> 
+  select(solar_rad, Ozone) |> 
+  filter(!is.na(solar_rad), !is.na(Ozone)) |> 
+  mutate(solar_cat = cut_number(solar_rad, 3)) |> 
+  group_by(solar_cat) |> 
+  summarize(ozone = mean(Ozone))
+
+airquality_tibble |> 
+  select(solar_rad, Ozone) |> 
+  filter(!is.na(solar_rad), !is.na(Ozone)) |> 
+  mutate(solar_cat = cut_number(solar_rad, 5)) |> 
+  group_by(solar_cat) |> 
+  summarize(ozone = mean(Ozone))
+```

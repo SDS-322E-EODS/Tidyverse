@@ -1,0 +1,311 @@
+---
+title: "Tidyverse"
+author: "Dr. Coleman"
+output: html_document
+---
+
+# Part 1: Lecture examples
+
+First, let us load in `tidyverse` and `datasets` (may be necessary for Part 2) and define the dummy dataset `dat` from lecture
+
+```{r}
+
+library(datasets)
+library(tidyverse) # may need to run `install.packages('tidyverse')`
+
+# Create dummy dataset
+dat <- tibble('x1' = c(20, 25, 21, 22), 
+              'x2' = c(4, 10, 12, 2), 
+              'x3' = c(T, F, F, T))
+```
+
+## Example 1: mutate()
+
+`mutate()` creates new columns that are functions of existing variables. It can also modify (if the name is the same as an existing column) and delete columns (by setting their value to `NULL`).
+
+Prompt: create a column `x4` which is the sum of columns `x1` and `x2`.
+
+```{r}
+
+## Base R
+x4 <- dat$x1 + dat$x2
+dat$x4 <- x4 # note it is possible to combine these lines (see example 2)
+
+## Tidyverse
+# your code goes here
+```
+
+## Example 2: filter()
+
+The `filter()` function is used to subset a data frame, retaining all rows that satisfy your conditions. To be retained, the row must produce a value of `TRUE` for all conditions. Note that when a condition evaluates to `NA` the row will be dropped, unlike base subsetting with `[`.
+
+Prompt: after creating `x4`, filter the data such that only rows where `x2 < 5` are kept.
+
+```{r}
+
+## Reassign dat
+dat <- tibble('x1' = c(20, 25, 21, 22), 
+              'x2' = c(4, 10, 12, 2), 
+              'x3' = c(T, F, F, T))
+
+## Base R
+dat$x4 <- dat$x1 + dat$x2 # create x4
+dat_f <- dat[dat$x2 < 5,] # filter
+
+## Tidyverse
+# your code goes here
+```
+
+## Example 3: summarize()
+
+`summarize()` creates a new data frame. It returns one row for each combination of grouping variables; if there are no grouping variables, the output will have a single row summarizing all observations in the input. It will contain one column for each grouping variable and one column for each of the summary statistics that you have specified.
+
+Prompt: after creating `x4`, and filtering rows by `x2 < 5`, summarize to obtain the mean of `x4`.
+
+```{r}
+
+## Reassign dat
+dat <- tibble('x1' = c(20, 25, 21, 22), 
+              'x2' = c(4, 10, 12, 2), 
+              'x3' = c(T, F, F, T))
+
+## Base R
+dat$x4 <- dat$x1 + dat$x2 # create x4
+dat_f <- dat[dat$x2 < 5,] # filter
+mean_x4 <- mean(dat_f$x4) # mean
+
+## Tidyverse
+# your code goes here
+```
+
+## Example 4: group_by()
+
+Most data operations are done on groups defined by variables. `group_by()` takes an existing tbl and converts it into a grouped tbl where operations are performed "by group". `ungroup()` removes grouping.
+
+Prompt: after creating `x4`, **without** filtering any rows, group by `x3` and summarize to obtain the mean of `x4` for each `x3` group.
+
+```{r}
+
+## Reassign dat
+dat <- tibble('x1' = c(20, 25, 21, 22), 
+              'x2' = c(4, 10, 12, 2), 
+              'x3' = c(T, F, F, T))
+
+## Base R
+dat$x4 <- dat$x1 + dat$x2 # create x4
+mean_T <- mean(dat[dat$x3 == TRUE,]$x4)
+mean_F <- mean(dat[dat$x3 == FALSE,]$x4)
+
+## Tidyverse
+# your code goes here
+```
+
+# Part 2: Real data examples
+
+## The `airquality` dataset
+
+Print out the first few rows of the `airquality` dataset using `head()`
+
+```{r}
+
+# your code goes here
+```
+
+Get more information about the `airquality` dataset using both `?` and `glimpse()`
+
+```{r}
+
+# your code goes here
+```
+
+Check the class of `airquality` with `class()`. If necessary, convert `airquality` to a tibble using `tibble()` (and save to a **different** object name). This new tibble will be the "starting object" you will use for all the manipulations below.
+
+```{r}
+
+# your code goes here
+```
+
+## Accessing columns
+
+Print out the `Ozone` variable/column from your tibble (use the base R operator `$` to access one column)
+
+```{r}
+
+# your code goes here
+```
+
+Print out the `Ozone` variable/column (use the `dplyr` function `pull()` and the pipe operator `|>`)
+
+```{r}
+
+# your code goes here
+```
+
+Make a summary of the `Ozone` variable using both the base R function `summary()` and the `$` operator
+
+```{r}
+
+# your code goes here
+```
+
+Make a summary of the `Ozone` variable by first using `pull()` from `dplyr`, and then `summary()` from base R. Your code should perform the entire operation at once, and include two instances of the pipe operator `|>` (this is called chaining)
+
+```{r}
+
+# your code goes here
+```
+
+Make a summary of the `Temp` variable, again using the base R function `summary()`
+
+```{r}
+
+# your code goes here
+```
+
+## Analytic tools/statistics
+
+Compute the median of `Temp` using `median()`
+
+```{r}
+
+# your code goes here
+```
+
+Compute the mean of `Ozone` using `mean()`
+
+```{r}
+
+# your code goes here
+```
+
+## Troubleshooting
+
+Print out the `Ozone` variable (note `NA` values)
+
+```{r}
+
+# your code goes here
+```
+
+Check help file for `mean()`
+
+```{r, eval = FALSE}
+
+# your code goes here
+```
+
+Remove `NA` values from data when computing the mean, using the `na.rm` argument
+
+```{r}
+
+# your code goes here
+```
+
+## Tidyverse data wrangling
+
+Use the tidyverse pipe `|>` as well as `summarize()` to compute the mean of `Ozone`
+
+```{r}
+
+# your code goes here
+```
+
+Use the `filter()` function from `dplyr` as well as `is.na()` to remove all `NA` values from `Ozone`
+
+```{r}
+
+# your code goes here
+```
+
+Expand upon your previous block of code to calculate the mean value of `Ozone` after filtering out `NA` values using `summarize()`
+
+```{r}
+
+# your code goes here
+```
+
+Compute the mean value of multiple variables (`Ozone`, `Wind`, `Temp`) in the same `summarize()` call
+
+```{r}
+
+# your code goes here
+```
+
+## Bivariate relationships
+
+Print out the variables `Temp` and `Wind` using `select()` from `dplyr` (note that while `pull()` often returns an atomic vector, `select()` maintains the tibble data structure) and look at the relationship between them
+
+```{r}
+
+# your code goes here
+```
+
+Divide the range of `Temp` into two categories and create a new variable, `temp_cat`, using `cut_number()` (remember that `?cut_number` may be helpful as another function from `dplyr` that is used to create new variables)
+
+```{r}
+
+# your code goes here
+```
+
+Compute the mean of `Wind` within each of the two `temp_cat` groups (hint: `group_by()` may be helpful)
+
+```{r}
+
+# your code goes here
+```
+
+Now, use five categories of `Temp` instead of two to compute the mean of `Wind`
+
+```{r}
+
+# your code goes here
+```
+
+Compute the mean of `Temp` within each of the five categories of `Wind`
+
+```{r}
+
+# your code goes here
+```
+
+Look at `Solar.R` and `Ozone`
+
+```{r}
+
+# your code goes here
+```
+
+Rename `Solar.R` to `solar_rad`, using `rename()`. Be sure to update your tibble with `<-` and use this updated tibble for the rest of the worksheet.
+
+```{r}
+
+# your code goes here
+```
+
+Filter out `NA` values from both variables (how many rows are in the new tibble?)
+
+```{r}
+
+# your code goes here
+```
+
+Create two categories of `solar_rad` using `cut_number()` and save in new variable called `solar_cat`
+
+```{r}
+
+# your code goes here
+```
+
+Compute the mean of `Ozone` within each of two categories of `solar_rad`
+
+```{r}
+
+# your code goes here
+```
+
+Compute the mean of `Ozone` within each of three or five categories of `solar_rad`
+
+```{r}
+
+# your code goes here
+```
